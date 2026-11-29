@@ -1,0 +1,4 @@
+startup 70
+startup 100
+main
+exit fn

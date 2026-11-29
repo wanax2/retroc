@@ -1,0 +1,36 @@
+acquire level2
+acquire level3
+level3 done
+release level3
+level2 done
+release level2
+level1(0) = 0
+acquire level2
+acquire level3
+release level3
+release level2
+caught int 42
+level1(1) = 1
+acquire level2
+acquire level3
+release level3
+release level2
+caught IOError code 5: disk full
+level1(2) = 2
+acquire level2
+acquire level3
+release level3
+release level2
+caught string c-string
+level1(3) = 3
+acquire level3
+release level3
+caught something else
+rethrowing inner
+outer got IOError inner
+Dog says woof - is a dog: fetching
+Cat says meow - not a dog
+Animal says ... - not a dog
+typeid equal 1 0
+bad_cast thrown
+3 b 1

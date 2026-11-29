@@ -1,0 +1,6 @@
+asmadd 42
+asmmul 150000
+asmvar 1234
+callback 167
+asmmsg from asm
+fill zzzzz

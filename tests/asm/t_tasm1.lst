@@ -1,0 +1,182 @@
+RetroC Assembler listing of /home/claude/retroc/tests/asm/t_tasm1.asm
+
+    1                         ; TASM (MASM mode) features: LOCALS, ARG/LOCAL/USES, multiple PUSH, far procedures in another segment,
+    2                         ; AT segments, COMMENT, numeric formats, operators, JUMPS
+    3                                 DOSSEG
+    4                                 MODEL SMALL, C
+    5                                 LOCALS
+    6                                 P186
+    7                                 JUMPS
+    8                                 STACK 400h
+    9                         
+   10                         COMMENT ~
+   11                           This block is ignored
+   12                           mov ax, bx  ~
+   13                         
+   14                         bios    segment at 40h
+   15  0000 (16)                      org 10h
+   16  0010 (2)               equipw  dw ?
+   17                         bios    ends
+   18                         
+   19                                 DATASEG
+   20  0000 0A000F00FF006400+ nums    dw 1010b, 17q, 0FFh, 100d, 12t
+   21  000A 4241              wstr    dw 'AB'
+   22  000C FFFF              neg1    dw -1
+   23  000E 0107070107070107+ bytes   db 3 dup (1, 2 dup (7))
+   24                         blen    = $ - bytes
+   25  0017 000000000000F03F  fl      dq 1.0
+   26  001F 0000              farval  dw 0
+   27                         two     label word
+   28  0021 3412              twob    db 34h, 12h
+   29  0023 6F6B0D0A24        msgok   db 'ok', 13, 10, '$'
+   30                         
+   31                                 CODESEG
+   32                                 extrn farproc:far
+   33  0000 BA00008EDA8CD32B+ start:  STARTUPCODE
+   34  0012 A10000                    mov ax, nums
+   35  0015 E89501                    call pn
+   36  0018 A10000                    mov ax, nums+2
+   37  001B E88F01                    call pn
+   38  001E A10000                    mov ax, nums+4
+   39  0021 E88901                    call pn
+   40  0024 A10000                    mov ax, nums+6
+   41  0027 E88301                    call pn
+   42  002A A10000                    mov ax, nums+8
+   43  002D E87D01                    call pn
+   44  0030 A10000                    mov ax, wstr
+   45  0033 E87701                    call pn
+   46  0036 A10000                    mov ax, neg1
+   47  0039 E87101                    call pn
+   48  003C B80900                    mov ax, blen
+   49  003F E86B01                    call pn
+   50  0042 A00000                    mov al, bytes+4
+   51  0045 98                        cbw
+   52  0046 E86401                    call pn
+   53  0049 A10000                    mov ax, two
+   54  004C E85E01                    call pn
+   55  004F B82300                    mov ax, (1234h shr 4) and 0FFh
+   56  0052 E85801                    call pn
+   57  0055 B80F00                    mov ax, not 0FFF0h
+   58  0058 E85201                    call pn
+   59  005B B81200                    mov ax, high 1234h
+   60  005E E84C01                    call pn
+   61  0061 B83400                    mov ax, low 1234h
+   62  0064 E84601                    call pn
+   63  0067 B80200                    mov ax, type nums
+   64  006A E84001                    call pn
+   65  006D B80300                    mov ax, length bytes
+   66  0070 E83A01                    call pn
+   67  0073 B80200                    mov ax, size nums
+   68  0076 E83401                    call pn
+   69  0079 A10000                    mov ax, word ptr fl+6
+   70  007C E82E01                    call pn
+   71  007F B80100                    mov ax, 7 mod 3
+   72  0082 E82801                    call pn
+   73  0085 B80300                    mov ax, -5 + 8
+   74  0088 E82201                    call pn
+   75  008B B80100                    mov ax, (3 eq 3) and 1
+   76  008E E81C01                    call pn
+   77                                 ; @@ local labels are scoped between ordinary labels
+   78  0091 B90400                    mov cx, 4
+   79  0094 33C0                      xor ax, ax
+   80  0096 03C1              @@lp:   add ax, cx
+   81  0098 E2FC                      loop @@lp
+   82  009A E81001                    call pn
+   83  009D B90200            second: mov cx, 2
+   84  00A0 40                @@lp:   inc ax
+   85  00A1 E2FD                      loop @@lp
+   86  00A3 E80701                    call pn
+   87                                 ; procedure with ARG / LOCAL / USES (C calling convention)
+   88  00A6 6A03                      push 3
+   89  00A8 6A09                      push 9
+   90  00AA E8E100                    call sumsq
+   91  00AD 83C404                    add sp, 4
+   92  00B0 E8FA00                    call pn
+   93                                 ; far procedure in another code segment
+   94  00B3 B80500                    mov ax, 5
+   95  00B6 9A00000000                call farproc
+   96  00BB E8EF00                    call pn
+   97                                 ; AT segment: read the BIOS equipment word through ES
+   98  00BE 06                        push es
+   99  00BF B84000                    mov ax, bios
+  100  00C2 8EC0                      mov es, ax
+  101                                 assume es:bios
+  102  00C4 26A11000                  mov ax, equipw
+  103                                 assume es:nothing
+  104  00C8 07                        pop es
+  105  00C9 B81000                    mov ax, offset equipw
+  106  00CC E8DE00                    call pn
+  107                                 ; multiple registers in one PUSH / POP
+  108  00CF BB0B00                    mov bx, 11
+  109  00D2 B91600                    mov cx, 22
+  110  00D5 5351                      push bx cx
+  111  00D7 5B59                      pop bx cx
+  112  00D9 8BC3                      mov ax, bx
+  113  00DB E8CF00                    call pn
+  114                                 ; a conditional jump that JUMPS extends
+  115  00DE 83F816                    cmp ax, 22
+  116  00E1 7503E99C00                je @@far
+  117  00E6 B8E703                    mov ax, 999
+  118  00E9 E8C100                    call pn
+  119  00EC 9090909090909090+         db 150 dup (90h)
+  120  0182 BA0000            @@far:  mov dx, offset msgok
+  121  0185 B409                      mov ah, 9
+  122  0187 CD21                      int 21h
+  123  0189 B8004CCD21                EXITCODE 0
+  124                         
+  125                         sumsq   proc
+  126                                 arg a:word, b:word
+  127                                 local t:word
+  128                                 uses bx
+  129  018E 558BEC83EC02538B+         mov ax, a
+  130  0198 F7E0                      mul ax
+  131  019A 8946FE                    mov t, ax
+  132  019D 8B4606                    mov ax, b
+  133  01A0 F7E0                      mul ax
+  134  01A2 0346FE                    add ax, t
+  135  01A5 BB4D00                    mov bx, 77
+  136  01A8 5B8BE55DC3                ret
+  137                         sumsq   endp
+  138                         
+  139                         pn      proc
+  140  01AD 50535152                  push ax bx cx dx
+  141  01B1 BB0A00                    mov bx, 10
+  142  01B4 33C9                      xor cx, cx
+  143  01B6 33D2              @@1:    xor dx, dx
+  144  01B8 F7F3                      div bx
+  145  01BA 52                        push dx
+  146  01BB 41                        inc cx
+  147  01BC 0BC0                      or ax, ax
+  148  01BE 75F6                      jnz @@1
+  149  01C0 5A                @@2:    pop dx
+  150  01C1 80C230                    add dl, '0'
+  151  01C4 B402                      mov ah, 2
+  152  01C6 CD21                      int 21h
+  153  01C8 E2F6                      loop @@2
+  154  01CA B220                      mov dl, ' '
+  155  01CC CD21                      int 21h
+  156  01CE 5A595B58                  pop dx cx bx ax
+  157  01D2 C3                        ret
+  158                         pn      endp
+  159                         
+  160                         othercode segment word public 'CODE'
+  161                                 assume cs:othercode
+  162                         farproc proc far
+  163  0000 03C0                      add ax, ax
+  164  0002 E80100                    call nearhelper
+  165  0005 CB                        ret
+  166                         farproc endp
+  167                         nearhelper proc near
+  168  0006 40                        inc ax
+  169  0007 C3                        ret
+  170                         nearhelper endp
+  171                         othercode ends
+  172                                 public farproc
+  173                                 end start
+
+Segments:
+  STACK            0400  class 'STACK' group DGROUP
+  bios             0012  class '' AT 0040h
+  _DATA            0028  class 'DATA' group DGROUP
+  _TEXT            01D3  class 'CODE'
+  othercode        0008  class 'CODE'

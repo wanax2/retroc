@@ -1,0 +1,12 @@
+dos major=6
+intdos al=6 ah=22
+via int21/9
+tail len=8 first=f
+argc=3 argv1=foo argv2=bar
+far write=V seg ok=1
+peekb=V
+pokeb=Z
+ticks=30
+asm add=1234 loop=55
+emit=42
+env RETRO=1

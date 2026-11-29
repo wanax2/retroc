@@ -1,0 +1,13 @@
+isr hits 2, vector restored 1
+dos version via int 69h: ok
+pseudo-register arithmetic: 15
+chdir to stack buffer: 0
+chdir back: 0
+fnsplit 1e [C:] [\TC\SOURCE\] [HELLO] [.C]
+fnmerge D:\WORK\TEST.EXE
+fnsplit wildcards 07
+ftime 1992-6-10 12:34:56
+attributes 20
+searchpath finds nothing: 1
+spawn missing program: -1
+signal 8

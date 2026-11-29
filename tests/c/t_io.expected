@@ -1,0 +1,13 @@
+> line 1 value 1
+> line 2 value 4
+> line 3 value 9
+> line 4 value 16
+> line 5 value 25
+scanned 1 1
+size=82
+byte250=250 byte290=34 tell=290
+removed=1
+Name and age? Hello Bob, next year you are 42
+total=15
+line=[the rest of it]
+sscanf n=4 12 abc 3.5 255

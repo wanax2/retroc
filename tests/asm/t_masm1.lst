@@ -1,0 +1,254 @@
+RetroC Assembler listing of t_masm1.asm
+
+    1                         ; assembler feature test: macros, conditionals, structures, records, procedures
+    2                                 .model small
+    3                                 .stack 200h
+    4                         
+    5                         point   struc
+    6                         px      dw ?
+    7                         py      dw 5
+    8                         pname   db 'abc'
+    9                         point   ends
+   10                         
+   11                         flags   record f_hi:4, f_mid:3=5, f_lo:1
+   12                         
+   13                         COUNT   equ 5
+   14                         TEXTM   equ <mov ax,>
+   15                         var     = 10
+   16                         var     = var + 2
+   17                         
+   18                         print   macro str
+   19                                 local skip, msg
+   20                                 jmp skip
+   21                         msg     db str, 13, 10, '$'
+   22                         skip:   mov dx, offset msg
+   23                                 push ds
+   24                                 push cs
+   25                                 pop ds
+   26                                 mov ah, 9
+   27                                 int 21h
+   28                                 pop ds
+   29                                 endm
+   30                         
+   31                         pnum    macro val
+   32                                 mov ax, val
+   33                                 call printnum
+   34                                 endm
+   35                         
+   36                                 .data
+   37  0000 0100020078797A    p1      point <1, 2, 'xyz'>
+   38  0007 00000500616263    p2      point <>
+   39  000E 0700080061626307+ parr    point 3 dup (<7, 8>)
+   40  0023 3B                rv      flags <3, , 1>
+   41                         table   label word
+   42                                 irp x, <10, 20, 30>
+   43                                 dw x*2
+   44                                 endm
+   44+ 0024 1400                      dw 10*2
+   44+ 0026 2800                      dw 20*2
+   44+ 0028 3C00                      dw 30*2
+   45                         tlen    = ($ - table) / 2
+   46                         chars   label byte
+   47                                 irpc c, HELLO
+   48                                 db '&c'
+   49                                 endm
+   49+ 002A 48                        db 'H'
+   49+ 002B 45                        db 'E'
+   49+ 002C 4C                        db 'L'
+   49+ 002D 4C                        db 'L'
+   49+ 002E 4F                        db 'O'
+   50  002F 00                        db 0
+   51                         sq      label word
+   52                         i       = 1
+   53                                 rept 4
+   54                                 dw i*i
+   55                         i       = i + 1
+   56                                 endm
+   56+ 0030 0100                      dw i*i
+   56+                        i       = i + 1
+   56+ 0032 0400                      dw i*i
+   56+                        i       = i + 1
+   56+ 0034 0900                      dw i*i
+   56+                        i       = i + 1
+   56+ 0036 1000                      dw i*i
+   56+                        i       = i + 1
+   57  0038 78563412          w32     dd 12345678h
+   58  003C 646F6E6524        msgend  db 'done$'
+   59                         
+   60                                 .code
+   61  0000 B80000            start:  mov ax, @data
+   62  0003 8ED8                      mov ds, ax
+   63                                 print 'Macros and structures'
+   63+ 0005 EB18                      jmp ??0000
+   63+ 0007 4D6163726F732061+ ??0001     db 'Macros and structures', 13, 10, '$'
+   63+ 001F BA0000            ??0000:   mov dx, offset ??0001
+   63+ 0022 1E                        push ds
+   63+ 0023 0E                        push cs
+   63+ 0024 1F                        pop ds
+   63+ 0025 B409                      mov ah, 9
+   63+ 0027 CD21                      int 21h
+   63+ 0029 1F                        pop ds
+   64                                 pnum p1.px
+   64+ 002A A10000                    mov ax, p1.px
+   64+ 002D E8C501                    call printnum
+   65                                 pnum p1.point.py
+   65+ 0030 A10000                    mov ax, p1.point.py
+   65+ 0033 E8BF01                    call printnum
+   66                                 pnum p2.py
+   66+ 0036 A10000                    mov ax, p2.py
+   66+ 0039 E8B901                    call printnum
+   67  003C BB0000                    mov bx, offset parr
+   68                                 pnum [bx + (type point) + point.py]
+   68+ 003F 8B4709                    mov ax, [bx + (type point) + point.py]
+   68+ 0042 E8B001                    call printnum
+   69                                 pnum <size point>
+   69+ 0045 B80700                    mov ax, size point
+   69+ 0048 E8AA01                    call printnum
+   70                                 pnum <type point>
+   70+ 004B B80700                    mov ax, type point
+   70+ 004E E8A401                    call printnum
+   71                                 pnum <length parr>
+   71+ 0051 B80300                    mov ax, length parr
+   71+ 0054 E89E01                    call printnum
+   72                                 pnum point.py
+   72+ 0057 B80200                    mov ax, point.py
+   72+ 005A E89801                    call printnum
+   73  005D A00000                    mov al, p1.pname+1
+   74  0060 32E4                      xor ah, ah
+   75  0062 E89001                    call printnum
+   76  0065 A00000                    mov al, rv
+   77  0068 32E4                      xor ah, ah
+   78  006A E88801                    call printnum
+   79                                 pnum <mask f_mid>
+   79+ 006D B80E00                    mov ax, mask f_mid
+   79+ 0070 E88201                    call printnum
+   80                                 pnum <width f_mid>
+   80+ 0073 B80300                    mov ax, width f_mid
+   80+ 0076 E87C01                    call printnum
+   81                                 pnum f_lo
+   81+ 0079 B80000                    mov ax, f_lo
+   81+ 007C E87601                    call printnum
+   82                                 pnum tlen
+   82+ 007F B80300                    mov ax, tlen
+   82+ 0082 E87001                    call printnum
+   83                                 pnum table+4
+   83+ 0085 A10000                    mov ax, table+4
+   83+ 0088 E86A01                    call printnum
+   84  008B A00000                    mov al, chars+1
+   85  008E 32E4                      xor ah, ah
+   86  0090 E86201                    call printnum
+   87                                 pnum sq+6
+   87+ 0093 A10000                    mov ax, sq+6
+   87+ 0096 E85C01                    call printnum
+   88                                 pnum <word ptr w32+2>
+   88+ 0099 A10000                    mov ax, word ptr w32+2
+   88+ 009C E85601                    call printnum
+   89                                 pnum var
+   89+ 009F B80C00                    mov ax, var
+   89+ 00A2 E85001                    call printnum
+   90                         if COUNT gt 3
+   91                                 pnum 1
+   91+ 00A5 B80100                    mov ax, 1
+   91+ 00A8 E84A01                    call printnum
+   92                         else
+   93                                 pnum 0
+   94                         endif
+   95                         ifdef UNDEFINED_THING
+   96                                 pnum 99
+   97                         elseif var eq 12
+   98                                 pnum 12
+   98+ 00AB B80C00                    mov ax, 12
+   98+ 00AE E84401                    call printnum
+   99                         endif
+  100                         ifb <>
+  101                                 pnum 7
+  101+ 00B1 B80700                    mov ax, 7
+  101+ 00B4 E83E01                    call printnum
+  102                         endif
+  103                         ifidni <abc>, <ABC>
+  104                                 pnum 8
+  104+ 00B7 B80800                    mov ax, 8
+  104+ 00BA E83801                    call printnum
+  105                         endif
+  106  00BD B82A00                    TEXTM 42
+  107  00C0 E83201                    call printnum
+  108                                 ; jumps forward and backward, extended conditional jump
+  109  00C3 B90300                    mov cx, 3
+  110  00C6 33C0                      xor ax, ax
+  111  00C8 83C002            @@:     add ax, 2
+  112  00CB E2FB                      loop @B
+  113  00CD E82501                    call printnum
+  114  00D0 83F806                    cmp ax, 6
+  115  00D3 7406                      je @F
+  116                                 pnum 999
+  116+ 00D5 B8E703                    mov ax, 999
+  116+ 00D8 E81A01                    call printnum
+  117  00DB B80300            @@:     mov ax, 3
+  118  00DE 83F803                    cmp ax, 3
+  119  00E1 7403E9D100                jne far_away
+  120                                 pnum 111
+  120+ 00E6 B86F00                    mov ax, 111
+  120+ 00E9 E80901                    call printnum
+  121  00EC E9CE00                    jmp done
+  122  00EF 9090909090909090+         db 200 dup (90h)
+  123                         far_away:
+  124                                 pnum 222
+  124+ 01B7 B8DE00                    mov ax, 222
+  124+ 01BA E83800                    call printnum
+  125  01BD B80700            done:   mov ax, 7
+  126  01C0 BB0300                    mov bx, 3
+  127  01C3 53                        push bx
+  128  01C4 50                        push ax
+  129  01C5 E81200                    call addproc
+  130  01C8 83C404                    add sp, 4
+  131  01CB E82700                    call printnum
+  132  01CE BA0000                    mov dx, offset msgend
+  133  01D1 B409                      mov ah, 9
+  134  01D3 CD21                      int 21h
+  135  01D5 B8004C                    mov ax, 4C00h
+  136  01D8 CD21                      int 21h
+  137                         
+  138                         addproc proc near C uses bx, a1:word, a2:word
+  139                                 local tmp:word
+  140  01DA 558BEC83EC02538B+         mov ax, a1
+  141  01E4 8946FE                    mov tmp, ax
+  142  01E7 8B4606                    mov ax, a2
+  143  01EA 0346FE                    add ax, tmp
+  144  01ED BBE803                    mov bx, 1000
+  145  01F0 5B8BE55DC3                ret
+  146                         addproc endp
+  147                         
+  148                         ; print AX as unsigned decimal followed by a space
+  149                         printnum proc near
+  150  01F5 50                        push ax
+  151  01F6 53                        push bx
+  152  01F7 51                        push cx
+  153  01F8 52                        push dx
+  154  01F9 BB0A00                    mov bx, 10
+  155  01FC 33C9                      xor cx, cx
+  156  01FE 33D2              pn1:    xor dx, dx
+  157  0200 F7F3                      div bx
+  158  0202 52                        push dx
+  159  0203 41                        inc cx
+  160  0204 0BC0                      or ax, ax
+  161  0206 75F6                      jnz pn1
+  162  0208 5A                pn2:    pop dx
+  163  0209 80C230                    add dl, '0'
+  164  020C B402                      mov ah, 2
+  165  020E CD21                      int 21h
+  166  0210 E2F6                      loop pn2
+  167  0212 B220                      mov dl, ' '
+  168  0214 B402                      mov ah, 2
+  169  0216 CD21                      int 21h
+  170  0218 5A                        pop dx
+  171  0219 59                        pop cx
+  172  021A 5B                        pop bx
+  173  021B 58                        pop ax
+  174  021C C3                        ret
+  175                         printnum endp
+  176                                 end start
+
+Segments:
+  STACK            0200  class 'STACK' group DGROUP
+  _DATA            0041  class 'DATA' group DGROUP
+  _TEXT            021D  class 'CODE'

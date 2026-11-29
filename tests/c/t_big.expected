@@ -1,0 +1,9 @@
+huge sum=-921 last=-53
+huge diff=130000
+list n=500 head=499000 node499
+struct copy 499000 node499 | 42 copied
+reuse ok=1
+heap restored=1
+calls 16 6
+longjmp=7
+malloc'd string 15

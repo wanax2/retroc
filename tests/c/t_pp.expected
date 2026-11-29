@@ -1,0 +1,7 @@
+G(3) = 5
+foobar = 99
+GUARD_VALUE EMPTY = 5
+mode tc2+ msdos=1
+line 36
+F(2 + 3, 4) = 14
+multipart string

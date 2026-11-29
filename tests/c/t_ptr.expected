@@ -1,0 +1,12 @@
+50 40 30 20 10 
+12345789
+fp 42 81 10
+pear,apple,fig,
+ptr arith 3 4 7
+diff 5
+dup=Turbo cmp=1 chr=llo rchr=lo str=land
+mem=xABxx
+move=xxABx
+heap sum=700
+[a][b][c][d]
+upr=MIXED

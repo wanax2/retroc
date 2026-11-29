@@ -1,0 +1,20 @@
+fib(15)=610
+sum=285
+area=200 name=box
+mid=6,12
+enum 0 5 6
+matrix[2][3]=23
+len=5 strlen=5
+   42|42   |00042|ff|FF|10|A|str
+do=21
+case21
+0 1 2 4 5 
+bump 3 2 1
+inc i=7 j=12
+ops=6
+ternary=big
+logic=0 1 0
+neg=-6 bitnot=-7
+cmp=101010
+sizeof=4 16
+done

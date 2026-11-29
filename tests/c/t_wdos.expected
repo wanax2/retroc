@@ -1,0 +1,20 @@
+date sane 1
+dostounix close 1
+unixtodos 1971-1-1 5:1:1
+dos version 5
+int21/2A year ok 1
+chdir 0
+cwd longer 1
+lseek/read 234 len 10
+found FILE0.TXT 5
+found FILE1.TXT 5
+found FILE2.TXT 5
+txt files 3
+dirs (. and ..) 2
+access 0 -1
+rename 0 unlink 0
+rmdir 0
+findfirst missing -1
+argc 2 hello
+env path set 1
+biostime advanced 1

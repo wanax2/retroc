@@ -1,0 +1,125 @@
+RetroC Assembler listing of enc2.asm
+
+    1                         ; 8087 encodings
+    2                                 .model tiny
+    3                                 .8087
+    4                                 .code
+    5  0000 (256)                     org 100h
+    6                         start:
+    7  0100 9BD9C1                    fld st(1)
+    8  0103 9BD907                    fld dword ptr [bx]
+    9  0106 9BDD07                    fld qword ptr [bx]
+   10  0109 9BDB2F                    fld tbyte ptr [bx]
+   11  010C 9BD9060000                fld r4
+   12  0111 9BDD060000                fld r8
+   13  0116 9BDB2E0000                fld r10
+   14  011B 9BDDD2                    fst st(2)
+   15  011E 9BD9160000                fst r4
+   16  0123 9BDD160000                fst r8
+   17  0128 9BDDDB                    fstp st(3)
+   18  012B 9BD91E0000                fstp r4
+   19  0130 9BDD1E0000                fstp r8
+   20  0135 9BDB3E0000                fstp r10
+   21  013A 9BDF060000                fild w2
+   22  013F 9BDB060000                fild d4
+   23  0144 9BDF2E0000                fild q8
+   24  0149 9BDF160000                fist w2
+   25  014E 9BDB160000                fist d4
+   26  0153 9BDF1E0000                fistp w2
+   27  0158 9BDB1E0000                fistp d4
+   28  015D 9BDF3E0000                fistp q8
+   29  0162 9BDF260000                fbld r10
+   30  0167 9BDF360000                fbstp r10
+   31  016C 9BDEC1                    fadd
+   32  016F 9BD8C2                    fadd st,st(2)
+   33  0172 9BDCC2                    fadd st(2),st
+   34  0175 9BD8060000                fadd r4
+   35  017A 9BDC060000                fadd r8
+   36  017F 9BDEE9                    fsub
+   37  0182 9BD8E1                    fsub st,st(1)
+   38  0185 9BDCE9                    fsub st(1),st
+   39  0188 9BD8E9                    fsubr st,st(1)
+   40  018B 9BDCE1                    fsubr st(1),st
+   41  018E 9BDCCB                    fmul st(3),st
+   42  0191 9BD8F4                    fdiv st,st(4)
+   43  0194 9BDCFC                    fdiv st(4),st
+   44  0197 9BD8FC                    fdivr st,st(4)
+   45  019A 9BDCF4                    fdivr st(4),st
+   46  019D 9BDC260000                fsub r8
+   47  01A2 9BD82E0000                fsubr r4
+   48  01A7 9BDC360000                fdiv r8
+   49  01AC 9BDC3E0000                fdivr r8
+   50  01B1 9BD8D1                    fcom
+   51  01B4 9BD8D2                    fcom st(2)
+   52  01B7 9BD8160000                fcom r4
+   53  01BC 9BD8D9                    fcomp
+   54  01BF 9BDC1E0000                fcomp r8
+   55  01C4 9BDED9                    fcompp
+   56  01C7 9BDEC2                    faddp st(2),st
+   57  01CA 9BDEC9                    fmulp st(1),st
+   58  01CD 9BDEE9                    fsubp st(1),st
+   59  01D0 9BDEE1                    fsubrp st(1),st
+   60  01D3 9BDEF9                    fdivp st(1),st
+   61  01D6 9BDEF1                    fdivrp st(1),st
+   62  01D9 9BDE060000                fiadd w2
+   63  01DE 9BDA060000                fiadd d4
+   64  01E3 9BDE0E0000                fimul w2
+   65  01E8 9BDA260000                fisub d4
+   66  01ED 9BDE2E0000                fisubr w2
+   67  01F2 9BDA360000                fidiv d4
+   68  01F7 9BDE3E0000                fidivr w2
+   69  01FC 9BDE160000                ficom w2
+   70  0201 9BDA1E0000                ficomp d4
+   71  0206 9BD9C9                    fxch
+   72  0209 9BD9CB                    fxch st(3)
+   73  020C 9BDDC5                    ffree st(5)
+   74  020F 9BD9E0                    fchs
+   75  0212 9BD9E1                    fabs
+   76  0215 9BD9E4                    ftst
+   77  0218 9BD9E5                    fxam
+   78  021B 9BD9E8                    fld1
+   79  021E 9BD9EE                    fldz
+   80  0221 9BD9EB                    fldpi
+   81  0224 9BD9EA                    fldl2e
+   82  0227 9BD9E9                    fldl2t
+   83  022A 9BD9EC                    fldlg2
+   84  022D 9BD9ED                    fldln2
+   85  0230 9BD9F0                    f2xm1
+   86  0233 9BD9F1                    fyl2x
+   87  0236 9BD9F2                    fptan
+   88  0239 9BD9F3                    fpatan
+   89  023C 9BD9F4                    fxtract
+   90  023F 9BD9F8                    fprem
+   91  0242 9BD9F6                    fdecstp
+   92  0245 9BD9F7                    fincstp
+   93  0248 9BD9F9                    fyl2xp1
+   94  024B 9BD9FA                    fsqrt
+   95  024E 9BD9FC                    frndint
+   96  0251 9BD9FD                    fscale
+   97  0254 9BD9D0                    fnop
+   98  0257 9BDBE3                    finit
+   99  025A DBE3                      fninit
+  100  025C 9BDBE2                    fclex
+  101  025F DBE2                      fnclex
+  102  0261 9BDD3E0000                fstsw w2
+  103  0266 DD3E0000                  fnstsw w2
+  104  026A 9BD93E0000                fstcw w2
+  105  026F D93E0000                  fnstcw w2
+  106  0273 9BD92E0000                fldcw w2
+  107  0278 9BD9360000                fstenv env
+  108  027D 9BD9260000                fldenv env
+  109  0282 9BDD360000                fsave env
+  110  0287 9BDD260000                frstor env
+  111  028C 9B                        fwait
+  112  028D 9B26D9060000              fld es:r4
+  113  0293 0000C03F          r4      dd 1.5
+  114  0297 0000000000000240  r8      dq 2.25
+  115  029F 00000000000000C0+ r10     dt 3.0
+  116  02A9 0000              w2      dw 0
+  117  02AB 00000000          d4      dd 0
+  118  02AF 0000000000000000  q8      dq 0
+  119  02B7 0000000000000000+ env     db 94 dup (0)
+  120                                 end start
+
+Segments:
+  _TEXT            0315  class 'CODE' group DGROUP

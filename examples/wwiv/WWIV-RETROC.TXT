@@ -1,0 +1,92 @@
+Building WWIV 4.12 with RetroC
+==============================
+
+These steps build BBS.EXE, RETURN.EXE and BBS.COM (the small loader,
+from LOADER.ASM) from the WWIV source in F:\WWIV412S. They were worked
+out on the 4.12 source; a 4.2x source tree builds the same way (see the
+note at the end). INIT.EXE comes ready-made with the source and is used
+as it is. You need RetroC 5.0 or later (it has the assembler).
+
+
+1. Copy the files
+-----------------
+
+Copy BUILD.BAT and BBS.PRJ from this kit into F:\WWIV412S.
+
+If RetroC is not in F:\RetroC, edit the "set RCC=" line in BUILD.BAT.
+
+
+2. Fix WWIV's year-2000 bug (needed on any date after 1999)
+-----------------------------------------------------------
+
+WWIV 4.12 writes dates as MM/DD/YY into 9-byte fields using "year - 1900".
+From 2000 on that is a three-digit year ("10/22/126"), the text no longer
+fits, and the BBS hangs at "Now doing daily maintenance." INIT.EXE has
+the same bug, so the data files it writes need cleaning up as they are read.
+Two small changes fix it:
+
+  UTILITY.C, function date() - change
+
+    sprintf(ds,"%02d/%02d/%02d",today.da_mon,today.da_day,today.da_year-1900);
+
+  to
+
+    sprintf(ds,"%02d/%02d/%02d",today.da_mon,today.da_day,(today.da_year-1900) % 100);
+
+  XINIT.C, right after the lines
+
+    read(statusfile,(void *)(&status), sizeof(statusrec));
+    close(statusfile);
+
+  add
+
+    status.date1[8]=status.date2[8]=status.date3[8]=status.gfiledate[8]=status.resx[8]=0;
+    status.log1[12]=status.log2[12]=0;
+
+(The alternative is to set the DOS clock to 1999 before running INIT and
+the BBS.)
+
+
+3. Build
+--------
+
+Either from a command prompt:
+
+    cd /d F:\WWIV412S
+    BUILD
+
+or in the IDE: run rcide, choose Project|Open project, pick BBS.PRJ and
+press F9. The project is set up for the large memory model and the
+Turbo C++ 1.0 rules, with warnings off (Turbo C++ printed the same
+"call to function with no prototype" warnings for this source).
+
+The original makefile put the sysop functions in overlays; RetroC links
+one ordinary 360K program instead, which fits in DOS memory.
+
+
+4. Run in DOSBox
+----------------
+
+    mount c f:\wwiv412s
+    c:
+    init           (first time: answer Y, system password SYSOP, then Q)
+    bbs /m         (/m: no modem - DOSBox has none attached)
+
+At the "Waiting..." screen press Space, then Y, to log on locally; type
+NEW for the first account. Once at the main menu, press F1 and set SL and
+DSL to 255 to make that account the sysop (WWIVINIT.DOC, "Installing WWIV").
+
+Without /m, WWIV waits for a modem to answer on COM1.
+
+Building a 4.2x source tree
+---------------------------
+
+Point BUILD.BAT at the 4.2x folder. If the build stops with "Undefined
+symbol" errors at the link step, the newer version split the code into
+more .C files: look in its MAKEFILE (or the .PRJ it came with) for the
+list of BBS object files and add any missing .C names to the BBS.EXE line
+in BUILD.BAT (and to BBS.PRJ for the IDE). The year-2000 fix in step 2
+applies to 4.2x as well.
+
+Note: WWIV's licence (WWIVSOUR.DOC) allows modifying and compiling the
+source for your own system but not giving out compiled copies.

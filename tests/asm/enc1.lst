@@ -1,0 +1,171 @@
+RetroC Assembler listing of enc1.asm
+
+    1                         ; instruction encoding coverage, compared byte for byte with JWasm (MASM compatible)
+    2                                 .model tiny
+    3                                 .286
+    4                                 .code
+    5  0000 (256)                     org 100h
+    6                         start:
+    7  0100 8BC3                      mov ax,bx
+    8  0102 8AC3                      mov al,bl
+    9  0104 8907                      mov [bx],ax
+   10  0106 8800                      mov [bx+si],al
+   11  0108 8B4304                    mov ax,[bp+di+4]
+   12  010B 8B8E38FF                  mov cx,[bp-200]
+   13  010F 8B970010                  mov dx,[bx+1000h]
+   14  0113 A10000                    mov ax,var1
+   15  0116 A30000                    mov var1,ax
+   16  0119 A00000                    mov al,var2
+   17  011C A20000                    mov var2,al
+   18  011F 8B1E0000                  mov bx,var1
+   19  0123 891E0000                  mov var1,bx
+   20  0127 268B07                    mov ax,es:[bx]
+   21  012A C7053412                  mov word ptr [di],1234h
+   22  012E C6440312                  mov byte ptr [si+3],12h
+   23  0132 C70600000500              mov var1,5
+   24  0138 B83412                    mov ax,1234h
+   25  013B B105                      mov cl,5
+   26  013D 8ED8                      mov ds,ax
+   27  013F 8CD8                      mov ax,ds
+   28  0141 8E060000                  mov es,var1
+   29  0145 8C060000                  mov var1,es
+   30  0149 B80000                    mov ax,offset var1
+   31  014C BE0000                    mov si,offset var2+3
+   32  014F 03C3                      add ax,bx
+   33  0151 0405                      add al,5
+   34  0153 83C005                    add ax,5
+   35  0156 050005                    add ax,500h
+   36  0159 83C305                    add bx,5
+   37  015C 81C30005                  add bx,500h
+   38  0160 83C3FD                    add bx,-3
+   39  0163 800707                    add byte ptr [bx],7
+   40  0166 830707                    add word ptr [bx],7
+   41  0169 81070007                  add word ptr [bx],700h
+   42  016D 1304                      adc ax,[si]
+   43  016F 1914                      sbb [si],dx
+   44  0171 83E0F0                    and ax,0FFF0h
+   45  0174 0C80                      or al,80h
+   46  0176 33C9                      xor cx,cx
+   47  0178 833E000000                cmp var1,0
+   48  017D 803E000000                cmp byte ptr var1,0
+   49  0182 83EC0A                    sub sp,10
+   50  0185 A801                      test al,1
+   51  0187 A90080                    test ax,8000h
+   52  018A 84D9                      test bl,cl
+   53  018C 8517                      test [bx],dx
+   54  018E F60704                    test byte ptr [bx],4
+   55  0191 40                        inc ax
+   56  0192 FEC0                      inc al
+   57  0194 FF060000                  inc var1
+   58  0198 FE07                      inc byte ptr [bx]
+   59  019A 4E                        dec si
+   60  019B FF4F02                    dec word ptr [bx+2]
+   61  019E F7D0                      not ax
+   62  01A0 F61D                      neg byte ptr [di]
+   63  01A2 F7E3                      mul bx
+   64  01A4 F62C                      imul byte ptr [si]
+   65  01A6 F7F1                      div cx
+   66  01A8 F73E0000                  idiv var1
+   67  01AC 6BC30A                    imul ax,bx,10
+   68  01AF 69C3E803                  imul ax,bx,1000
+   69  01B3 6BC905                    imul cx,5
+   70  01B6 D1E0                      shl ax,1
+   71  01B8 D3E0                      shl ax,cl
+   72  01BA C1E004                    shl ax,4
+   73  01BD D03F                      sar byte ptr [bx],1
+   74  01BF D3060000                  rol var1,cl
+   75  01C3 D1DA                      rcr dx,1
+   76  01C5 C0EB03                    shr bl,3
+   77  01C8 50                        push ax
+   78  01C9 06                        push es
+   79  01CA FF360000                  push var1
+   80  01CE 6A05                      push 5
+   81  01D0 683412                    push 1234h
+   82  01D3 5B                        pop bx
+   83  01D4 1F                        pop ds
+   84  01D5 8F07                      pop word ptr [bx]
+   85  01D7 93                        xchg ax,bx
+   86  01D8 93                        xchg bx,ax
+   87  01D9 87CA                      xchg cx,dx
+   88  01DB 86C4                      xchg al,ah
+   89  01DD 870F                      xchg [bx],cx
+   90  01DF 8D7105                    lea si,[bx+di+5]
+   91  01E2 8D3E0000                  lea di,var1
+   92  01E6 C537                      lds si,dword ptr [bx]
+   93  01E8 C43F                      les di,[bx]
+   94  01EA E460                      in al,60h
+   95  01EC ED                        in ax,dx
+   96  01ED E620                      out 20h,al
+   97  01EF EF                        out dx,ax
+   98  01F0 CD21                      int 21h
+   99  01F2 CC                        int 3
+  100  01F3 CE                        into
+  101  01F4 CF                        iret
+  102  01F5 C3                        ret
+  103  01F6 CB                        retf
+  104  01F7 C20400                    ret 4
+  105  01FA CA0600                    retf 6
+  106  01FD A4                        movsb
+  107  01FE A5                        movsw
+  108  01FF F3A4                      rep movsb
+  109  0201 F2AE                      repne scasb
+  110  0203 F3A7                      repe cmpsw
+  111  0205 AC                        lodsb
+  112  0206 AB                        stosw
+  113  0207 98                        cbw
+  114  0208 99                        cwd
+  115  0209 FC                        cld
+  116  020A FD                        std
+  117  020B FA                        cli
+  118  020C FB                        sti
+  119  020D F8                        clc
+  120  020E F9                        stc
+  121  020F F5                        cmc
+  122  0210 90                        nop
+  123  0211 F4                        hlt
+  124  0212 9C                        pushf
+  125  0213 9D                        popf
+  126  0214 9F                        lahf
+  127  0215 9E                        sahf
+  128  0216 D7                        xlat
+  129  0217 37                        aaa
+  130  0218 3F                        aas
+  131  0219 27                        daa
+  132  021A 2F                        das
+  133  021B D40A                      aam
+  134  021D D50A                      aad
+  135  021F 60                        pusha
+  136  0220 61                        popa
+  137  0221 C80A0000                  enter 10,0
+  138  0225 C9                        leave
+  139  0226 F0FF07                    lock inc word ptr [bx]
+  140  0229 6207                      bound ax,[bx]
+  141  022B E82800                    call near ptr sub1
+  142  022E FFD3                      call bx
+  143  0230 FF17                      call word ptr [bx]
+  144  0232 FF1F                      call dword ptr [bx]
+  145  0234 FF1E0000                  call fptr
+  146  0238 FFE3                      jmp bx
+  147  023A FF24                      jmp word ptr [si]
+  148  023C FF2C                      jmp dword ptr [si]
+  149  023E EBFE              back:   jmp short back
+  150  0240 E9FBFF                    jmp near ptr back
+  151  0243 74F9                      je back
+  152  0245 75F7                      jne back
+  153  0247 72F5                      jc back
+  154  0249 E3F3                      jcxz back
+  155  024B E2F1                      loop back
+  156  024D E1EF                      loopz back
+  157  024F E0ED                      loopnz back
+  158  0251 EBEB                      jmp back
+  159  0253 E80000                    call sub1
+  160                         sub1    proc near
+  161  0256 C3                        ret
+  162                         sub1    endp
+  163  0257 3412              var1    dw 1234h
+  164  0259 56000000          var2    db 56h, 0, 0, 0
+  165  025D 00000000          fptr    dd 0
+  166                                 end start
+
+Segments:
+  _TEXT            0261  class 'CODE' group DGROUP
